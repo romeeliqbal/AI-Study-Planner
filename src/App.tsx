@@ -242,14 +242,6 @@ export const App: React.FC = () => {
               onGoToPlanner={() => setActiveTab('planner')}
               onGeneratePlan={() => setIsGenerateModalOpen(true)}
               onRefreshAnalysis={refreshAnalysis}
-              onAddTopic={() => {
-                setEditingTopic(null);
-                setIsTopicModalOpen(true);
-              }}
-              onAddSubject={() => {
-                setEditingSubject(null);
-                setIsSubjectModalOpen(true);
-              }}
             />
           )}
 

@@ -14,8 +14,6 @@ interface DashboardViewProps {
   onGoToPlanner: () => void;
   onGeneratePlan: () => void;
   onRefreshAnalysis: () => void;
-  onAddTopic: () => void;
-  onAddSubject: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -27,9 +25,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onToggleSessionComplete,
   onGoToPlanner,
   onGeneratePlan,
-  onRefreshAnalysis,
-  onAddTopic,
-  onAddSubject
+  onRefreshAnalysis
 }) => {
   return (
     <div className="space-y-6">
@@ -38,7 +34,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         subjects={subjects}
         topics={topics}
         settings={settings}
-        plan={plan}
       />
 
       {/* Main Section: Schedule & AI Insights */}

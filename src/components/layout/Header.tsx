@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Plus, Sparkles, BookOpen, Calendar, Settings as SettingsIcon, LayoutDashboard } from 'lucide-react';
+import { Menu, Plus, Sparkles } from 'lucide-react';
 import { ActiveTab } from '../../types';
 
 interface HeaderProps {

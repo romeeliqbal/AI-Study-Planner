@@ -8,11 +8,9 @@ import {
   Square,
   Clock,
   Calendar as CalendarIcon,
-  Search,
-  Filter,
-  AlertCircle
+  Search
 } from 'lucide-react';
-import { Subject, Topic, Difficulty, Priority } from '../../types';
+import { Subject, Topic } from '../../types';
 import { Badge } from '../common/Badge';
 import { EmptyState } from '../common/EmptyState';
 

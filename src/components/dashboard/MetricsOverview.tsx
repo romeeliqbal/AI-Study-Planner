@@ -1,19 +1,17 @@
 import React from 'react';
-import { BookOpen, Clock, AlertCircle, CheckCircle2, TrendingUp } from 'lucide-react';
-import { Subject, Topic, UserSettings, StudyPlan } from '../../types';
+import { BookOpen, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Subject, Topic, UserSettings } from '../../types';
 
 interface MetricsOverviewProps {
   subjects: Subject[];
   topics: Topic[];
   settings: UserSettings;
-  plan: StudyPlan | null;
 }
 
 export const MetricsOverview: React.FC<MetricsOverviewProps> = ({
   subjects,
   topics,
-  settings,
-  plan
+  settings
 }) => {
   const totalTopics = topics.length;
   const completedTopics = topics.filter((t) => t.completed).length;

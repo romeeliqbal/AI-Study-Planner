@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { UserSettings, Subject, Topic, StudyPlan } from '../../types';
 import {
   Clock,
-  Sliders,
   Key,
   Database,
   RotateCcw,

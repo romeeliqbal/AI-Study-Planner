@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Lightbulb, PieChart, ShieldAlert, ArrowUpRight } from 'lucide-react';
+import { Sparkles, Lightbulb, ArrowUpRight } from 'lucide-react';
 import { AIAnalysisReport } from '../../types';
 
 interface AIInsightsCardProps {

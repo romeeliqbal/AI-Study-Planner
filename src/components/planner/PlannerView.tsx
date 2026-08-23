@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Calendar as CalendarIcon,
-  Sparkles,
   Clock,
   CheckSquare,
   Square,
@@ -12,7 +11,8 @@ import {
   Trash2,
   Filter,
   Search,
-  BookOpen
+  AlertTriangle,
+  Lightbulb
 } from 'lucide-react';
 import { StudyPlan, Subject, PlanSession } from '../../types';
 import { Badge } from '../common/Badge';
@@ -43,7 +43,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
         <EmptyState
           icon={CalendarIcon}
           title="No Active Study Plan"
-          description="Generate a personalized, structured study plan tailored to your subjects, difficulty levels, and daily available study hours."
+          description="Generate an AI study summary and structured schedule based on your course subjects, difficulty ratings, deadlines, and daily study capacity."
           actionLabel="Generate AI Study Plan"
           onAction={onOpenGenerateModal}
         />
@@ -74,9 +74,9 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   const progressPercent = totalSessionsCount > 0 ? Math.round((completedSessionsCount / totalSessionsCount) * 100) : 0;
 
   const handleCopySchedule = () => {
-    const lines: string[] = [`StudyFlow AI Plan (${plan.startDate} to ${plan.endDate})`, '---'];
+    const lines: string[] = [`StudyFlow AI Plan (${plan.startDate} to ${plan.endDate})`, '---', `Summary: ${plan.summary}`, ''];
     Object.entries(sessionsByDate).forEach(([date, list]) => {
-      lines.push(`\n📅 Date: ${date}`);
+      lines.push(`📅 Date: ${date}`);
       list.forEach((s) => {
         lines.push(`  • [${s.startTime} - ${s.endTime}] ${s.subjectName}: ${s.topicTitle} (${s.durationMinutes}m) [${s.completed ? 'COMPLETED' : 'PENDING'}]`);
       });
@@ -92,17 +92,17 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner & Stats */}
+      {/* Top Banner & Summary Header */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
           <div>
             <div className="flex items-center space-x-2">
-              <h2 className="text-lg font-bold text-slate-900">Active AI Study Plan</h2>
+              <h2 className="text-lg font-bold text-slate-900">AI Study Summary & Plan</h2>
               <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
                 {plan.startDate} → {plan.endDate}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500 max-w-xl">{plan.summary}</p>
+            <p className="mt-1.5 text-xs text-slate-600 max-w-3xl leading-relaxed">{plan.summary}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 no-print">
@@ -130,7 +130,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               className="inline-flex items-center space-x-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Regenerate</span>
+              <span>Regenerate AI Plan</span>
             </button>
 
             <button
@@ -145,11 +145,45 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
           </div>
         </div>
 
+        {/* AI Diagnostic Highlights: Priority Subjects & Urgent Topics */}
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {plan.highestPrioritySubjects && plan.highestPrioritySubjects.length > 0 && (
+            <div className="rounded-lg bg-slate-50 p-3.5 border border-slate-200/80">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Highest-Priority Subjects
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {plan.highestPrioritySubjects.map((sub, idx) => (
+                  <span key={idx} className="inline-flex items-center rounded-md bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                    {sub}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {plan.topicsNeedingAttention && plan.topicsNeedingAttention.length > 0 && (
+            <div className="rounded-lg bg-slate-50 p-3.5 border border-slate-200/80">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Topics Needing Most Attention
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {plan.topicsNeedingAttention.map((top, idx) => (
+                  <span key={idx} className="inline-flex items-center space-x-1 rounded-md bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-medium text-amber-800">
+                    <AlertTriangle className="h-3 w-3 text-amber-600" />
+                    <span>{top}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Progress Bar & Recommendations */}
         <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-lg bg-slate-50 p-3.5 border border-slate-200/80">
             <div className="flex justify-between items-center text-xs mb-1.5">
-              <span className="font-semibold text-slate-700">Plan Progress</span>
+              <span className="font-semibold text-slate-700">Schedule Completion</span>
               <span className="font-bold text-slate-900">{completedSessionsCount} / {totalSessionsCount} sessions ({progressPercent}%)</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
@@ -160,12 +194,16 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             </div>
           </div>
 
-          <div className="md:col-span-2 rounded-lg bg-indigo-50/50 p-3.5 border border-indigo-100 flex items-start space-x-2.5">
-            <Sparkles className="h-4 w-4 text-indigo-600 flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-indigo-950">
-              <span className="font-semibold">AI Recommendation: </span>
-              <span>{plan.recommendations[0] || 'Follow structured focus intervals for optimal memory retention.'}</span>
+          <div className="md:col-span-2 rounded-lg bg-indigo-50/50 p-3.5 border border-indigo-100 space-y-1">
+            <div className="flex items-center space-x-1.5 text-xs font-semibold text-indigo-900">
+              <Lightbulb className="h-4 w-4 text-indigo-600 flex-shrink-0" />
+              <span>Practical Study Recommendations</span>
             </div>
+            <ul className="text-xs text-indigo-950 space-y-0.5 pl-5 list-disc">
+              {plan.recommendations.map((rec, idx) => (
+                <li key={idx}>{rec}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

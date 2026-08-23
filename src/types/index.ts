@@ -50,6 +50,12 @@ export interface PlanSession {
   notes: string;
 }
 
+export interface TimeAllocation {
+  subjectName: string;
+  hours: number;
+  percentage: number;
+}
+
 export interface StudyPlan {
   id: string;
   generatedAt: string;
@@ -59,6 +65,9 @@ export interface StudyPlan {
   totalHours: number;
   sessions: PlanSession[];
   summary: string;
+  highestPrioritySubjects?: string[];
+  topicsNeedingAttention?: string[];
+  timeAllocation?: TimeAllocation[];
   recommendations: string[];
 }
 
