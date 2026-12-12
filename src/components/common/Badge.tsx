@@ -9,60 +9,70 @@ interface BadgeProps {
   className?: string;
 }
 
-export const Badge: React.FC<BadgeProps> = ({ type = 'custom', value, label, color, className = '' }) => {
-  let bgStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+export const Badge: React.FC<BadgeProps> = ({
+  type = 'custom',
+  value,
+  label,
+  color,
+  className = '',
+}) => {
+  let bgStyle = 'bg-subtle text-ink-secondary border-line';
   let displayLabel = label || value || '';
 
   if (type === 'difficulty') {
     switch (value) {
       case 'easy':
-        bgStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        bgStyle = 'bg-status-success-bg text-status-success border-transparent';
         displayLabel = 'Easy';
         break;
       case 'medium':
-        bgStyle = 'bg-amber-50 text-amber-700 border-amber-200';
+        bgStyle = 'bg-status-warning-bg text-status-warning border-transparent';
         displayLabel = 'Medium';
         break;
       case 'hard':
-        bgStyle = 'bg-rose-50 text-rose-700 border-rose-200';
+        bgStyle = 'bg-status-danger-bg text-status-danger border-transparent';
         displayLabel = 'Hard';
         break;
     }
   } else if (type === 'priority') {
     switch (value) {
       case 'low':
-        bgStyle = 'bg-slate-100 text-slate-600 border-slate-200';
-        displayLabel = 'Low Priority';
+        bgStyle = 'bg-subtle text-ink-secondary border-line';
+        displayLabel = 'Low';
         break;
       case 'medium':
-        bgStyle = 'bg-sky-50 text-sky-700 border-sky-200';
-        displayLabel = 'Medium Priority';
+        bgStyle = 'bg-accent-soft text-accent border-transparent';
+        displayLabel = 'Medium';
         break;
       case 'high':
-        bgStyle = 'bg-rose-50 text-rose-700 border-rose-200 font-medium';
-        displayLabel = 'High Priority';
+        bgStyle = 'bg-status-danger-bg text-status-danger border-transparent';
+        displayLabel = 'High';
         break;
     }
   } else if (type === 'focus') {
     switch (value) {
       case 'concept':
-        bgStyle = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        bgStyle = 'bg-accent-soft text-accent border-transparent';
         displayLabel = 'Concept';
         break;
       case 'practice':
-        bgStyle = 'bg-purple-50 text-purple-700 border-purple-200';
+        bgStyle = 'bg-status-warning-bg text-status-warning border-transparent';
         displayLabel = 'Practice';
         break;
       case 'review':
-        bgStyle = 'bg-teal-50 text-teal-700 border-teal-200';
+        bgStyle = 'bg-status-success-bg text-status-success border-transparent';
         displayLabel = 'Review';
         break;
     }
   } else if (color) {
     return (
       <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${className}`}
-        style={{ backgroundColor: `${color}15`, color: color, borderColor: `${color}30` }}
+        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${className}`}
+        style={{
+          backgroundColor: `${color}14`,
+          color: color,
+          borderColor: `${color}28`,
+        }}
       >
         {displayLabel}
       </span>
@@ -71,7 +81,7 @@ export const Badge: React.FC<BadgeProps> = ({ type = 'custom', value, label, col
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${bgStyle} ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${bgStyle} ${className}`}
     >
       {displayLabel}
     </span>

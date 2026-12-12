@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
+import { Button } from '../common/Button';
 import { Topic, Subject, Difficulty, Priority } from '../../types';
 
 interface TopicModalProps {
@@ -17,7 +18,7 @@ export const TopicModal: React.FC<TopicModalProps> = ({
   onSave,
   subjects,
   editingTopic,
-  defaultSubjectId
+  defaultSubjectId,
 }) => {
   const [title, setTitle] = useState<string>('');
   const [subjectId, setSubjectId] = useState<string>('');
@@ -42,7 +43,6 @@ export const TopicModal: React.FC<TopicModalProps> = ({
       setSubjectId(defaultSubjectId || (subjects.length > 0 ? subjects[0].id : ''));
       setDifficulty('medium');
       setPriority('medium');
-      // Default deadline = 5 days from now
       const defaultDate = new Date();
       defaultDate.setDate(defaultDate.getDate() + 5);
       setDeadline(defaultDate.toISOString().split('T')[0]);
@@ -80,49 +80,51 @@ export const TopicModal: React.FC<TopicModalProps> = ({
         deadline,
         estimatedHours,
         completed: editingTopic ? editingTopic.completed : false,
-        notes: notes.trim()
+        notes: notes.trim(),
       },
       editingTopic ? editingTopic.id : undefined
     );
     onClose();
   };
 
+  const inputClass =
+    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none';
+  const labelClass =
+    'block text-[11px] font-semibold uppercase tracking-wider text-ink-secondary mb-1.5';
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={editingTopic ? 'Edit Study Topic' : 'Add New Study Topic'}
+      title={editingTopic ? 'Edit Study Topic' : 'Add Study Topic'}
+      subtitle="Define scope, difficulty, priority, and target deadline."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700 font-medium">
+          <div className="rounded-lg bg-status-danger-bg px-3 py-2.5 text-xs font-medium text-status-danger">
             {error}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-            Topic Title *
-          </label>
+          <label className={labelClass}>Topic Title *</label>
           <input
             type="text"
             placeholder="e.g. Binary Search Trees, Nucleophilic Substitution"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className={inputClass}
             autoFocus
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-              Subject *
-            </label>
+            <label className={labelClass}>Subject *</label>
             <select
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className={inputClass}
             >
               {subjects.map((sub) => (
                 <option key={sub.id} value={sub.id}>
@@ -133,27 +135,23 @@ export const TopicModal: React.FC<TopicModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-              Target Deadline *
-            </label>
+            <label className={labelClass}>Target Deadline *</label>
             <input
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-              Difficulty
-            </label>
+            <label className={labelClass}>Difficulty</label>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             >
               <option value="easy">Easy</option>
               <option value="medium">Medium</option>
@@ -162,13 +160,11 @@ export const TopicModal: React.FC<TopicModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-              Priority
-            </label>
+            <label className={labelClass}>Priority</label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as Priority)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -177,47 +173,36 @@ export const TopicModal: React.FC<TopicModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-              Est. Hours
-            </label>
+            <label className={labelClass}>Est. Hours</label>
             <input
               type="number"
               min="0.5"
               step="0.5"
               value={estimatedHours}
               onChange={(e) => setEstimatedHours(parseFloat(e.target.value) || 1)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-            Notes & Key Concepts (Optional)
-          </label>
+          <label className={labelClass}>Notes & Key Concepts (Optional)</label>
           <textarea
             rows={2}
             placeholder="Important formulas, textbook chapters, or focus areas..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className={inputClass}
           />
         </div>
 
-        <div className="flex justify-end space-x-3 pt-4 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none"
-          >
+        <div className="flex justify-end gap-2.5 pt-4 border-t border-line">
+          <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-          >
+          </Button>
+          <Button type="submit" variant="primary">
             {editingTopic ? 'Update Topic' : 'Create Topic'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

@@ -1,20 +1,27 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  LayoutDashboard,
-  Calendar,
+  LayoutGrid,
+  CalendarDays,
   BookOpen,
+  BarChart3,
   Settings as SettingsIcon,
   X,
-  GraduationCap
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { ActiveTab } from '../../types';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface SidebarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
   pendingTopicsCount: number;
+  plannedSessionsCount: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -22,33 +29,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveTab,
   isMobileOpen,
   onCloseMobile,
-  pendingTopicsCount
+  isCollapsed,
+  onToggleCollapse,
+  pendingTopicsCount,
+  plannedSessionsCount,
 }) => {
   const navItems = [
     {
       id: 'dashboard' as ActiveTab,
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-      badge: null
+      label: 'Overview',
+      icon: LayoutGrid,
+      badge: null,
     },
     {
       id: 'planner' as ActiveTab,
       label: 'Study Planner',
-      icon: Calendar,
-      badge: null
+      icon: CalendarDays,
+      badge: plannedSessionsCount > 0 ? plannedSessionsCount : null,
     },
     {
       id: 'subjects' as ActiveTab,
       label: 'Subjects & Topics',
       icon: BookOpen,
-      badge: pendingTopicsCount > 0 ? pendingTopicsCount : null
+      badge: pendingTopicsCount > 0 ? pendingTopicsCount : null,
+    },
+    {
+      id: 'analytics' as ActiveTab,
+      label: 'Analytics',
+      icon: BarChart3,
+      badge: null,
     },
     {
       id: 'settings' as ActiveTab,
       label: 'Settings',
       icon: SettingsIcon,
-      badge: null
-    }
+      badge: null,
+    },
   ];
 
   const handleNavClick = (tab: ActiveTab) => {
@@ -56,31 +72,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onCloseMobile();
   };
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200">
+  const renderSidebarBody = (collapsed: boolean, isMobile = false) => (
+    <div className="flex h-full flex-col justify-between bg-surface border-r border-line">
       <div>
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between px-6 border-b border-slate-100">
-          <div className="flex items-center space-x-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">StudyFlow</span>
-              <span className="ml-1 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-indigo-700">AI</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
-            aria-label="Close menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        <div
+          className={`flex h-16 items-center border-b border-line ${
+            collapsed ? 'justify-center px-3' : 'justify-between px-5'
+          }`}
+        >
+          <BrandLogo compact={collapsed} />
+
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="rounded-md p-1.5 text-ink-muted hover:bg-subtle hover:text-ink-primary lg:hidden"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            !collapsed && (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="hidden lg:inline-flex rounded-md p-1.5 text-ink-muted hover:bg-subtle hover:text-ink-primary transition-colors"
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            )
+          )}
         </div>
 
-        {/* Navigation links */}
+        {/* Navigation Links */}
         <nav className="space-y-1 px-3 py-4" aria-label="Main Navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -90,24 +117,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className={`group flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                title={collapsed ? item.label : undefined}
+                className={`group relative flex w-full items-center ${
+                  collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3 py-2'
+                } rounded-lg text-[13px] font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'text-ink-primary'
+                    : 'text-ink-secondary hover:bg-subtle/70 hover:text-ink-primary'
                 }`}
               >
-                <div className="flex items-center space-x-3">
+                {isActive && (
+                  <motion.span
+                    layoutId={isMobile ? 'mobile-nav-active' : 'desktop-nav-active'}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute inset-0 rounded-lg bg-accent-soft border border-accent/15"
+                    aria-hidden="true"
+                  />
+                )}
+
+                <div className="relative z-10 flex items-center gap-3">
                   <Icon
-                    className={`h-5 w-5 flex-shrink-0 transition-colors ${
-                      isActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'
+                    className={`h-[18px] w-[18px] flex-shrink-0 transition-colors ${
+                      isActive
+                        ? 'text-accent'
+                        : 'text-ink-muted group-hover:text-ink-primary'
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {!collapsed && <span>{item.label}</span>}
                 </div>
-                {item.badge !== null && (
+
+                {!collapsed && item.badge !== null && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      isActive ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600'
+                    className={`relative z-10 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                      isActive
+                        ? 'bg-accent text-white'
+                        : 'bg-subtle text-ink-secondary'
                     }`}
                   >
                     {item.badge}
@@ -119,12 +163,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Footer Info Card */}
-      <div className="p-4 border-t border-slate-100">
-        <div className="rounded-lg bg-slate-50 p-3 border border-slate-200/80">
-          <p className="text-xs font-semibold text-slate-700">Productivity Mode</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Structured study schedules & workload management.</p>
-        </div>
+      {/* Bottom Controls */}
+      <div className="border-t border-line p-3">
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="flex w-full items-center justify-center rounded-lg p-2 text-ink-muted hover:bg-subtle hover:text-ink-primary transition-colors"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        ) : (
+          <div className="rounded-lg bg-subtle/80 px-3.5 py-3 border border-line">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                Workspace
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-status-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
+                Local Sync
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-ink-muted leading-relaxed">
+              Schedules & subjects persist automatically in your browser.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -132,22 +198,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
-        {sidebarContent}
+      <aside
+        className={`hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col transition-[width] duration-200 no-print ${
+          isCollapsed ? 'lg:w-[68px]' : 'lg:w-60'
+        }`}
+      >
+        {renderSidebarBody(isCollapsed, false)}
       </aside>
 
       {/* Mobile Drawer */}
-      {isMobileOpen && (
-        <div className="relative z-50 lg:hidden" role="dialog" aria-modal="true">
-          <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-            onClick={onCloseMobile}
-          />
-          <div className="fixed inset-y-0 left-0 flex w-72 max-w-full">
-            <div className="w-full">{sidebarContent}</div>
+      <AnimatePresence>
+        {isMobileOpen && (
+          <div className="relative z-50 lg:hidden no-print" role="dialog" aria-modal="true">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-[#141A24]/40 backdrop-blur-[2px]"
+              onClick={onCloseMobile}
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-y-0 left-0 flex w-64 max-w-full"
+            >
+              <div className="w-full">{renderSidebarBody(false, true)}</div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 };

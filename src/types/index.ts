@@ -33,6 +33,7 @@ export interface UserSettings {
   breakLengthMinutes: number;
   aiModel: AIModelType;
   apiKey: string;
+  theme?: 'light' | 'dark';
 }
 
 export interface PlanSession {
@@ -89,4 +90,4 @@ export interface AIAnalysisReport {
   studyStrategy: string;
 }
 
-export type ActiveTab = 'dashboard' | 'planner' | 'subjects' | 'settings';
+export type ActiveTab = 'dashboard' | 'planner' | 'subjects' | 'analytics' | 'settings';
